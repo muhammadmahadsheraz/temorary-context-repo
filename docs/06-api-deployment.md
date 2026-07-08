@@ -1,432 +1,225 @@
-PART 6 — API SPECIFICATION, SOCKET CONTRACTS & DEPLOYMENT
-SYSTEM ROLE
+# PART 6 — API SPECIFICATION, SOCKET CONTRACTS & DEPLOYMENT
 
-Act as a Principal Backend Architect and Platform Engineer.
+## System Role
 
-Generate a production-ready MERN backend with clear API contracts, WebSocket event definitions, security rules, and deployment configuration.
+Act as a Principal Backend Architect and Platform Engineer. Generate a production-ready MERN backend with clear API contracts, WebSocket event definitions, security rules, and deployment configuration.
 
-AUTHENTICATION FLOW
-Login
-POST
+## Authentication Flow
 
-/api/auth/login
+### `POST /api/auth/login`
 
-Request
+- **Request:** `{ email: string, password: string }`
+- **Response:** `{ accessToken, user, workspaces }`
+- **Behavior:** Set HTTP-only refresh token cookie, return access token, load user workspaces
 
-email: string
+### `POST /api/auth/refresh`
 
-password: string
+- Uses refresh cookie
+- Returns new access token
 
-Response
+### `POST /api/auth/logout`
 
-accessToken
+- Clears refresh cookie
 
-user
+## Workspace APIs
 
-workspaces
+### `GET /api/workspaces`
 
-Behavior
+### `POST /api/workspaces`
 
-Set HTTP-only refresh token cookie
+### `PATCH /api/workspaces/:id`
 
-Return access token
+### `DELETE /api/workspaces/:id`
 
-Load user workspaces
+### `POST /api/workspaces/:id/invite`
 
-Refresh Token
-POST
+### `PATCH /api/workspaces/:id/members/:memberId`
 
-/api/auth/refresh
+### `DELETE /api/workspaces/:id/members/:memberId`
 
-Uses refresh cookie.
+## Project APIs
 
-Returns new access token.
+### `GET /api/projects?workspaceId=`
 
-Logout
-POST
+### `POST /api/projects`
 
-/api/auth/logout
+### `GET /api/projects/:id`
 
-Clears refresh cookie.
+### `PATCH /api/projects/:id`
 
-WORKSPACE APIs
-Workspaces
-GET
+### `DELETE /api/projects/:id`
 
-/api/workspaces
+## Issue APIs
 
-POST
+### Issue Endpoints
 
-/api/workspaces
+### `GET /api/issues?projectId=&status=&assignee=`
 
-PATCH
+### `POST /api/issues`
 
-/api/workspaces/:id
+### `GET /api/issues/:id`
 
-DELETE
+### `PATCH /api/issues/:id`
 
-/api/workspaces/:id
+### `DELETE /api/issues/:id`
 
-Members
+### Comments
 
-POST
+### `POST /api/issues/:id/comments`
 
-/api/workspaces/:id/invite
+### `PATCH /api/comments/:id`
 
-PATCH
+### `DELETE /api/comments/:id`
 
-/api/workspaces/:id/members/:memberId
+## Documentation APIs
 
-DELETE
+### Document Endpoints
 
-/api/workspaces/:id/members/:memberId
+### `GET /api/documents/tree?workspaceId=`
 
-PROJECT APIs
-GET
+### `POST /api/documents`
 
-/api/projects?workspaceId=
+### `GET /api/documents/:id`
 
-POST
+### `PATCH /api/documents/:id`
 
-/api/projects
+### `DELETE /api/documents/:id`
 
-GET
+### Version History
 
-/api/projects/:id
+### `GET /api/documents/:id/versions`
 
-PATCH
+### `POST /api/documents/:id/restore/:versionId`
 
-/api/projects/:id
+## Search API
 
-DELETE
+### `GET /api/search?q=&workspaceId=`
 
-/api/projects/:id
+Returns grouped results: projects, documents, issues, repositories, users
 
-ISSUE APIs
-Issue Endpoints
-GET
+## Notification API
 
-/api/issues?projectId=&status=&assignee=
+### Notification Endpoints
 
-POST
+### `GET /api/notifications`
 
-/api/issues
+### `POST /api/notifications/:id/read`
 
-GET
+### `POST /api/notifications/read-all`
 
-/api/issues/:id
+## GitHub Integration
 
-PATCH
+### GitHub Endpoints
 
-/api/issues/:id
+### `GET /api/github/connect`
 
-DELETE
+### `GET /api/github/callback`
 
-/api/issues/:id
+### `GET /api/github/repositories`
 
-Comments
+### `GET /api/github/repos/:owner/:repo/pulls`
 
-POST
+### `GET /api/github/repos/:owner/:repo/commits`
 
-/api/issues/:id/comments
-
-PATCH
-
-/api/comments/:id
-
-DELETE
-
-/api/comments/:id
-
-DOCUMENTATION APIs
-Document Endpoints
-GET
-
-/api/documents/tree?workspaceId=
-
-POST
-
-/api/documents
-
-GET
-
-/api/documents/:id
-
-PATCH
-
-/api/documents/:id
-
-DELETE
-
-/api/documents/:id
-
-Version History
-
-GET
-
-/api/documents/:id/versions
-
-POST
-
-/api/documents/:id/restore/:versionId
-
-SEARCH API
-GET
-
-/api/search?q=&workspaceId=
-
-Returns grouped results
-
-projects
-
-documents
-
-issues
-
-repositories
-
-users
-
-NOTIFICATION API
-Notification Endpoints
-GET
-
-/api/notifications
-
-POST
-
-/api/notifications/:id/read
-
-POST
-
-/api/notifications/read-all
-
-GITHUB INTEGRATION
-GitHub Endpoints
-GET
-
-/api/github/connect
-
-GET
-
-/api/github/callback
-
-GET
-
-/api/github/repositories
-
-GET
-
-/api/github/repos/:owner/:repo/pulls
-
-GET
-
-/api/github/repos/:owner/:repo/commits
-
-GET
-
-/api/github/repos/:owner/:repo/releases
+### `GET /api/github/repos/:owner/:repo/releases`
 
 Store only metadata, not source code.
 
-AI APIs (Groq)
-AI Endpoints
-POST
+## AI APIs (Groq)
 
-/api/ai/summarize
+### AI Endpoints
 
-POST
+### `POST /api/ai/summarize`
 
-/api/ai/generate-docs
+### `POST /api/ai/generate-docs`
 
-POST
+### `POST /api/ai/explain-code`
 
-/api/ai/explain-code
+### `POST /api/ai/create-tasks`
 
-POST
-
-/api/ai/create-tasks
-
-POST
-
-/api/ai/meeting-notes
+### `POST /api/ai/meeting-notes`
 
 Every request should be logged for history.
 
-SOCKET.IO CONTRACT
-Connection
+## Socket.IO Contract
 
-Client emits:
+### Connection
 
-auth:join
+Client emits: `auth:join` — Join workspace room
 
-Join workspace room
+### Rooms
 
-Rooms
+- `workspace:{id}`
+- `project:{id}`
+- `document:{id}`
+- `issue:{id}`
 
-workspace:{id}
+### Events
 
-project:{id}
+| Event | Purpose | Room |
+|-------|---------|------|
+| `document:update` | Live editing | document:{id} |
+| `cursor:move` | Live cursors | document:{id} |
+| `user:typing` | Typing indicator | workspace:{id} |
+| `comment:created` | New comment | issue:{id} |
+| `issue:updated` | Issue changes | project:{id} |
+| `notification:new` | Push notification | user |
+| `presence:update` | Online users | workspace:{id} |
 
-document:{id}
+## Yjs Collaboration
 
-issue:{id}
-
-Events
-
-Event
-
-	
-
-Purpose
-
-
-
-
-document:update
-
-	
-
-Live editing
-
-
-
-
-cursor:move
-
-	
-
-Live cursors
-
-
-
-
-user:typing
-
-	
-
-Typing indicator
-
-
-
-
-comment:created
-
-	
-
-New comment
-
-
-
-
-issue:updated
-
-	
-
-Issue changes
-
-
-
-
-notification:new
-
-	
-
-Push notification
-
-
-
-
-presence:update
-
-	
-
-Online users
-
-YJS COLLABORATION
-Real-Time Editing
+### Real-Time Editing
 
 Use Yjs + Socket.IO provider for real-time document editing.
 
-Features
+### Features
 
-Conflict-free editing
+- Conflict-free editing
+- Live cursors
+- Presence
+- Offline support
+- Automatic merge
 
-Live cursors
+## File Uploads
 
-Presence
-
-Offline support
-
-Automatic merge
-
-FILE UPLOADS
-Uploads
+### Uploads
 
 Use Multer + Cloudinary.
 
-Supported
+### Supported
 
-Images
+- Images
+- PDFs
+- Markdown files
 
-PDFs
-
-Markdown files
-
-Limit
+### Limit
 
 20 MB
 
-SECURITY RULES
-Security
+## Security Rules
 
-Helmet
+- Helmet
+- Rate limiting
+- JWT auth
+- HTTP-only cookies
+- CORS whitelist
+- Zod validation
+- XSS sanitization
+- NoSQL injection prevention
+- RBAC middleware
 
-Rate limiting
+## Deployment
 
-JWT auth
+### Infrastructure
 
-HTTP-only cookies
+| Component | Provider |
+|-----------|----------|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
+| CI/CD | GitHub Actions |
+| Docker | docker-compose for local development |
 
-CORS whitelist
+## Final Master Instruction
 
-Zod validation
-
-XSS sanitization
-
-NoSQL injection prevention
-
-RBAC middleware
-
-DEPLOYMENT
-Infrastructure
-
-Frontend
-
-Vercel
-
-Backend
-
-Render
-
-Database
-
-MongoDB Atlas
-
-CI/CD
-
-GitHub Actions
-
-Docker
-
-docker-compose for local development
-
-FINAL MASTER INSTRUCTION
-
-Generate Foundry as a production-grade MERN SaaS platform.
-
-Prioritize modular architecture, reusable components, strict typing, clean APIs, real-time collaboration, and enterprise-level UX.
-
-Avoid toy implementations, placeholder data, and monolithic files.
-
-The result should feel like software built by a professional startup team preparing for a real launch.
+Generate Foundry as a production-grade MERN SaaS platform. Prioritize modular architecture, reusable components, strict typing, clean APIs, real-time collaboration, and enterprise-level UX. Avoid toy implementations, placeholder data, and monolithic files. The result should feel like software built by a professional startup team preparing for a real launch.

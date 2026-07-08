@@ -1,5 +1,6 @@
-PART 4 — DATABASE DESIGN, USER FLOWS & APPLICATION LOGIC
-SYSTEM ROLE
+# PART 4 — DATABASE DESIGN, USER FLOWS & APPLICATION LOGIC
+
+## System Role
 
 Act as a Principal Software Architect and Database Engineer.
 
@@ -11,728 +12,453 @@ Avoid deeply nested documents unless required.
 
 Design for maintainability and performance.
 
-MULTI-TENANT ARCHITECTURE
+## Multi-Tenant Architecture
 
 Forge is a multi-tenant SaaS.
 
-One company (Organization) can have many workspaces.
+- One company (Organization) can have many workspaces.
+- One workspace contains:
+  - Members
+  - Projects
+  - Documents
+  - Repositories
+  - Issues
+  - Sprints
+- Users may belong to multiple organizations.
+- Never allow data leakage across organizations.
+- Every database query must be scoped by:
+  - `organizationId`
+  - or
+  - `workspaceId`
 
-One workspace contains:
+## Database Relationships
 
-Members
-Projects
-Documents
-Repositories
-Issues
-Sprints
-
-Users may belong to multiple organizations.
-
-Never allow data leakage across organizations.
-
-Every database query must be scoped by:
-
-organizationId
-
-or
-
-workspaceId
-DATABASE RELATIONSHIPS
+```
 User
-
-↓
-
+ ↓
 Organization
-
-↓
-
+ ↓
 Workspace
-
-↓
-
+ ↓
 Project
-
-↓
-
+ ↓
 Issue
-
-↓
-
+ ↓
 Comments
 
 Documentation
+```
 
+```
 Workspace
-
-↓
-
+ ↓
 Documents
-
-↓
-
+ ↓
 Pages
-
-↓
-
+ ↓
 Blocks
-
-↓
-
+ ↓
 Comments
-
-↓
-
+ ↓
 Version History
+```
 
 GitHub
 
+```
 Workspace
-
-↓
-
+ ↓
 Repository
-
-↓
-
+ ↓
 Pull Requests
-
-↓
-
+ ↓
 Commits
-
-↓
-
+ ↓
 Releases
-USER FLOW
-Registration
+```
+
+## User Flow
+
+### Registration
+
+```
 Landing Page
-
-↓
-
+ ↓
 Sign Up
-
-↓
-
+ ↓
 Email Verification
-
-↓
-
+ ↓
 Create Organization
-
-↓
-
+ ↓
 Create Workspace
-
-↓
-
+ ↓
 Invite Members
-
-↓
-
+ ↓
 Connect GitHub
-
-↓
-
+ ↓
 Dashboard
-Returning User
+```
+
+### Returning User
+
+```
 Login
-
-↓
-
+ ↓
 Workspace Selector
-
-↓
-
+ ↓
 Dashboard
-Invite Flow
+```
+
+### Invite Flow
+
+```
 Owner
-
-↓
-
+ ↓
 Invite
-
-↓
-
+ ↓
 Email
-
-↓
-
+ ↓
 User accepts
-
-↓
-
+ ↓
 Workspace
-
-↓
-
+ ↓
 Permissions assigned
-ORGANIZATION MODEL
+```
+
+## Organization Model
 
 One user can own multiple organizations.
 
-Example
+Example:
 
+```
 Mahad
-
-↓
-
+ ↓
 Startup A
-
-↓
-
+ ↓
 Workspace
-
-↓
-
+ ↓
 Projects
+```
 
---------------------
-
+```
 Freelance Team
-
-↓
-
+ ↓
 Workspace
-
-↓
-
+ ↓
 Projects
+```
 
 Everything isolated.
 
-WORKSPACE MODEL
+## Workspace Model
 
-Each workspace stores
+Each workspace stores:
 
-Name
+- Name
+- Logo
+- Description
+- Timezone
+- Theme
+- GitHub Connections
+- Members
+- Projects
+- Documents
 
-Logo
+## Project Model
 
-Description
+Project contains:
 
-Timezone
+- Overview
+- Repository
+- Sprint
+- Issues
+- Analytics
+- Members
+- Documentation
 
-Theme
+Never separate these into different products. Everything belongs to one project.
 
-GitHub Connections
+## Document Model
 
-Members
+Everything is a page. Pages can contain pages.
 
-Projects
-
-Documents
-PROJECT MODEL
-
-Project
-
-contains
-
-Overview
-
-Repository
-
-Sprint
-
-Issues
-
-Analytics
-
-Members
-
-Documentation
-
-Never separate these into different products.
-
-Everything belongs to one project.
-
-DOCUMENT MODEL
-
-Everything is a page.
-
-Pages can contain pages.
-
+```
 API Docs
-
-↓
-
+ ↓
 Authentication
-
-↓
-
+ ↓
 JWT
-
-↓
-
+ ↓
 Refresh Tokens
+```
 
 Infinite nesting.
 
-BLOCK MODEL
+## Block Model
 
 Every document consists of blocks.
 
-Supported blocks
+Supported blocks:
 
-Heading
+- Heading
+- Paragraph
+- Checklist
+- Table
+- Image
+- Code
+- Callout
+- Divider
+- Math
+- Quote
+- Mermaid Diagram
+- Embed
+- Video
 
-Paragraph
+Each block has:
 
-Checklist
+- `id`
+- `type`
+- `content`
+- `metadata`
+- `createdAt`
+- `updatedAt`
 
-Table
+## Issue Model
 
-Image
+Issue contains:
 
-Code
+- Title
+- Description
+- Priority
+- Labels
+- Sprint
+- Assignee
+- Repository
+- Linked PR
+- Comments
+- Activity
 
-Callout
+## Comment Model
 
-Divider
+Supports:
 
-Math
+- Replies
+- Mentions
+- Emoji
+- Resolved
+- Edited
+- Deleted
+- History
 
-Quote
+## Version History
 
-Mermaid Diagram
+Every save creates:
 
-Embed
-
-Video
-
-Each block has
-
-id
-
-type
-
-content
-
-metadata
-
-createdAt
-
-updatedAt
-ISSUE MODEL
-
-Issue
-
-contains
-
-Title
-
-Description
-
-Priority
-
-Labels
-
-Sprint
-
-Assignee
-
-Repository
-
-Linked PR
-
-Comments
-
-Activity
-COMMENT MODEL
-
-Supports
-
-Replies
-
-Mentions
-
-Emoji
-
-Resolved
-
-Edited
-
-Deleted
-
-History
-
-VERSION HISTORY
-
-Every save creates
-
+```
 Snapshot
-
-↓
-
+ ↓
 Timestamp
-
-↓
-
+ ↓
 Author
-
-↓
-
+ ↓
 Summary
+```
 
-Users can
+Users can:
 
-Compare
+- Compare
+- Restore
+- Preview
 
-Restore
+## GitHub Sync
 
-Preview
-
-GITHUB SYNC
-
+```
 Repositories
-
-↓
-
+ ↓
 Metadata
-
-↓
-
+ ↓
 Pull Requests
-
-↓
-
+ ↓
 Commits
-
-↓
-
+ ↓
 Releases
-
-↓
-
+ ↓
 Branches
+```
 
-Never store source code.
+Never store source code. Only metadata.
 
-Only metadata.
-
-ACTIVITY SYSTEM
+## Activity System
 
 Every important action generates activity.
 
-Examples
+Examples:
 
-Document Created
-
-↓
-
-Issue Assigned
-
-↓
-
-Repository Linked
-
-↓
-
-PR Opened
-
-↓
-
-Comment Added
-
-↓
-
-AI Generated Docs
+- Document Created
+- Issue Assigned
+- Repository Linked
+- PR Opened
+- Comment Added
+- AI Generated Docs
 
 Timeline grouped by date.
 
-NOTIFICATION SYSTEM
+## Notification System
 
-Notification types
+Notification types:
 
-Mention
+- Mention
+- Assignment
+- Comment
+- GitHub
+- System
+- AI
+- Workspace
 
-↓
+Supports:
 
-Assignment
+- Read
+- Unread
+- Archive
+- Mark All
+- Filters
 
-↓
+## Search System
 
-Comment
+Global search indexes:
 
-↓
+- Projects
+- Issues
+- Documents
+- Comments
+- Repositories
+- Members
+- Commands
 
-GitHub
+Support fuzzy matching. Highlight matched terms. Keyboard navigation.
 
-↓
-
-System
-
-↓
-
-AI
-
-↓
-
-Workspace
-
-Supports
-
-Read
-
-Unread
-
-Archive
-
-Mark All
-
-Filters
-
-SEARCH SYSTEM
-
-Global search indexes
-
-Projects
-
-Issues
-
-Documents
-
-Comments
-
-Repositories
-
-Members
-
-Commands
-
-Support fuzzy matching.
-
-Highlight matched terms.
-
-Keyboard navigation.
-
-AI SYSTEM
+## AI System
 
 Dedicated AI service.
 
-Capabilities
+Capabilities:
 
-Generate Documentation
+- Generate Documentation
+- Summarize Pull Requests
+- Create Issues
+- Meeting Summaries
+- Explain Code
+- Rewrite Text
+- Generate RFC
+- Convert Notes to Tasks
 
-↓
+All AI requests logged. Conversation history saved.
 
-Summarize Pull Requests
-
-↓
-
-Create Issues
-
-↓
-
-Meeting Summaries
-
-↓
-
-Explain Code
-
-↓
-
-Rewrite Text
-
-↓
-
-Generate RFC
-
-↓
-
-Convert Notes to Tasks
-
-All AI requests logged.
-
-Conversation history saved.
-
-COMMAND PALETTE
+## Command Palette
 
 Ctrl + K
 
-Search
+- Search
+- Create
+- Navigate
+- Run commands
 
-Create
+Examples:
 
-Navigate
+- New Project
+- New Document
+- Invite User
+- Search Issues
+- Generate Docs
+- Open Repository
+- Go To Dashboard
 
-Run commands
+## Permissions
 
-Examples
+| Role | Permissions |
+|------|-------------|
+| Owner | Everything |
+| Admin | Everything except delete organization |
+| Manager | Projects, Issues, Sprints, Members |
+| Developer | Documents, Issues, Comments, Repositories |
+| Viewer | Read only |
 
-New Project
+Permission checks happen on the backend, NOT frontend.
 
-New Document
+## Audit Log
 
-Invite User
+Every organization has an Audit Log.
 
-Search Issues
+Stores:
 
-Generate Docs
+- Who
+- Did What
+- When
+- From Which Device
+- IP (optional)
+- Entity
 
-Open Repository
+## Security Model
 
-Go To Dashboard
-PERMISSIONS
+- Passwords: Hashed.
+- JWT: HTTP-only cookies.
+- Rate limiting.
+- Request validation.
+- Role checks.
+- Input sanitization.
+- Secure file uploads.
+- Never expose internal IDs unnecessarily.
 
-Owner
+## Offline Strategy
 
-Everything
+- Cache recent documents.
+- Queue edits.
+- Reconnect.
+- Sync.
+- Resolve conflicts.
+- Never lose user data.
 
-Admin
+## Exports
 
-Everything except delete organization
+Support exporting:
 
-Manager
+- Markdown
+- PDF
+- JSON
 
-Projects
+Future: HTML
 
-Issues
+## Imports
 
-Sprints
+- Markdown
+- Text
 
-Members
+Future: Notion export
 
-Developer
+## Responsive Experience
 
-Documents
+- Desktop: Primary experience.
+- Tablet: Fully functional.
+- Mobile: Focused on reading, commenting, notifications, and quick issue management rather than full-scale document editing.
 
-Issues
+## Analytics (Lightweight)
 
-Comments
+Per project:
 
-Repositories
-
-Viewer
-
-Read only
-
-Permission checks happen
-
-Backend
-
-NOT frontend.
-
-AUDIT LOG
-
-Every organization has
-
-Audit Log
-
-Stores
-
-Who
-
-↓
-
-Did What
-
-↓
-
-When
-
-↓
-
-From Which Device
-
-↓
-
-IP (optional)
-
-↓
-
-Entity
-SECURITY MODEL
-
-Passwords
-
-Hashed.
-
-JWT
-
-HTTP-only cookies.
-
-Rate limiting.
-
-Request validation.
-
-Role checks.
-
-Input sanitization.
-
-Secure file uploads.
-
-Never expose internal IDs unnecessarily.
-
-OFFLINE STRATEGY
-
-Cache recent documents.
-
-Queue edits.
-
-Reconnect.
-
-Sync.
-
-Resolve conflicts.
-
-Never lose user data.
-
-EXPORTS
-
-Support exporting
-
-Markdown
-
-PDF
-
-JSON
-
-Future
-
-HTML
-
-IMPORTS
-
-Markdown
-
-Text
-
-Future
-
-Notion export
-
-RESPONSIVE EXPERIENCE
-
-Desktop
-
-Primary experience.
-
-Tablet
-
-Fully functional.
-
-Mobile
-
-Focused on reading, commenting, notifications, and quick issue management rather than full-scale document editing.
-
-ANALYTICS (Lightweight)
-
-Per project
-
-Open Issues
-Completed Issues
-Sprint Velocity
-PR Count
-Active Members
-Recent Documents
+- Open Issues
+- Completed Issues
+- Sprint Velocity
+- PR Count
+- Active Members
+- Recent Documents
 
 Avoid clutter with dozens of charts.
 
-FINAL INSTRUCTION
+## Final Instruction
 
 Generate the application around engineering workflows, not generic business dashboards. Every screen should answer the question:
 
-"What does a software engineer need to do next?"
+> "What does a software engineer need to do next?"
 
 Avoid unnecessary features that don't improve developer productivity.
-
